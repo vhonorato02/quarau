@@ -40,7 +40,7 @@
     "@quarau/ui": "workspace:*",
     "@sentry/nextjs": "11.4.0",
     "graphql": "^16.11.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "nodemailer": "^10.0.15",
     "payload": "3.90.2",
     "pino": "10.4.0",
@@ -52,7 +52,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
-    "@next/eslint-plugin-next": "16.4.3",
+    "@next/eslint-plugin-next": "16.4.6",
     "@playwright/test": "1.63.0",
     "@quarau/config": "workspace:*",
     "@tailwindcss/postcss": "4.3.3",
@@ -66,6 +66,7 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.20.0",
     "typescript": "6.0.3",
+    "vite": "7.3.8",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "5.0.3"
   }
