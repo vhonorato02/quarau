@@ -51,9 +51,11 @@ backups testados, monitor leve com alerta e operação simples para quem não é
   compara as tabelas). Cópia fora do servidor com `RESTIC_REPOSITORY_OFFSITE`.
 - **Monitor:** timer de 5 min que checa cada site por HTTPS, containers, Postgres, disco, memória e a idade do
   último backup. Alerta via ntfy (app no celular), uma vez quando quebra e outra quando normaliza.
-- **Host:** UFW com 22322/tcp, 80/tcp, 443/tcp e 443/udp; regras antigas do Coolify removidas. SSH: root só por
-  chave e `MaxAuthTries 5` (drop-in do provedor, com backup `.bak-20261006`); o usuário `zewithane` mantém
+- **Host:** UFW com 22322/tcp, 80/tcp, 443/tcp e 443/udp; regras antigas do Coolify removidas. SSH à época: root só por
+  chave e `MaxAuthTries 5` (drop-in do provedor, com backup `.bak-20261006`); o antigo usuário administrativo mantinha
   senha e chave; fail2ban na 22322. Docker com `live-restore`, rotação de logs e redes em 172.20.0.0/14.
+
+Em 13/12/2026, o SSH aceita apenas chaves de `zehonorato` e `deploy`, com root bloqueado.
 
 ## Consequências
 

@@ -2,7 +2,7 @@
 
 O site roda na plataforma **vps-platform 1.0** da VPS zehonorato (Caddy de borda + Postgres 17 compartilhado +
 comando `site`), descrita no repositório [RUNBOOK do vps-platform](https://github.com/vhonorato02/vps-platform/blob/main/docs/RUNBOOK.md). Decisão:
-[ADR 0022](decisions/0022-homologacao-na-vps.md). Acesso administrativo: `ssh zehonorato` (porta 22322). O workflow usa o hostname SSH legado, mantido até o provedor criar o DNS de `zehonorato`; não altere o hostname do workflow antes dessa etapa.
+[ADR 0022](decisions/0022-homologacao-na-vps.md). Acesso administrativo: `ssh zehonorato` (porta 22322). O workflow recebe `DEPLOY_HOST` e `VPS_SITE_URL` das repository variables; configure o host SSH e a URL HTTPS atuais no repositório. `DEPLOY_KNOWN_HOSTS` deve conter a chave pública pinada para `DEPLOY_HOST`; o job valida ambos antes de conectar e não aceita host key desconhecida.
 
 | Tarefa                   | Comando (na VPS)                                                          |
 | ------------------------ | ------------------------------------------------------------------------- |

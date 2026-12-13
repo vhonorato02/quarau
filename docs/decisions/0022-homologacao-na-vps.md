@@ -14,7 +14,7 @@ Estado conferido em 06/11/2026:
   Vercel não é usado pelo adaptador S3 do código.
 - A Vercel Hobby é **não comercial** (0019); a Quarau é cliente. A regra geral do Zé é: sites de clientes vão para
   a VPS.
-- A VPS `zewithane` já roda um Payload em produção (CMDCA) com a plataforma `vps-platform`: Postgres 17 próprio,
+- A VPS `zehonorato` já roda um Payload em produção (CMDCA) com a plataforma `vps-platform`: Postgres 17 próprio,
   pasta `data/media` montada em `/app/media`, backup restic diário do banco **e** da mídia com teste semanal de
   restauração, domínio provisório `<site>.zewithane.vps.brz.dev.br` com HTTPS.
 

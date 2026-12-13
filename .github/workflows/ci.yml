@@ -257,24 +257,30 @@ jobs:
       packages: read
     environment:
       name: homologation
-      url: https://quarau.zewithane.vps.brz.dev.br
+      url: ${{ vars.VPS_SITE_URL }}
     concurrency:
       group: deploy-vps
       cancel-in-progress: false
     env:
-      DEPLOY_HOST: ssh.zewithane.vps.brz.dev.br
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
       DEPLOY_PORT: '22322'
-      SITE_URL: https://quarau.zewithane.vps.brz.dev.br
+      SITE_URL: ${{ vars.VPS_SITE_URL }}
     steps:
       - name: Configure SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
+          umask 077
+          [[ "$DEPLOY_HOST" =~ ^ssh[.]([a-z0-9-]+[.]vps[.]brz[.]dev[.]br)$ ]] || { echo 'Invalid DEPLOY_HOST' >&2; exit 2; }
+          [[ "$SITE_URL" == "https://quarau.${BASH_REMATCH[1]}" ]] || { echo 'Invalid VPS_SITE_URL' >&2; exit 2; }
+          [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] && (( DEPLOY_PORT > 0 && DEPLOY_PORT <= 65535 )) || { echo 'Invalid DEPLOY_PORT' >&2; exit 2; }
+          [[ -n "$DEPLOY_SSH_KEY" && -n "$DEPLOY_KNOWN_HOSTS" ]] || { echo 'SSH key/known_hosts is missing' >&2; exit 2; }
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh-keygen -F "[$DEPLOY_HOST]:$DEPLOY_PORT" -f ~/.ssh/known_hosts >/dev/null || { echo 'DEPLOY_HOST/DEPLOY_PORT has no pinned host key' >&2; exit 2; }
       - name: Publish on the VPS (new replica, health check, then switch)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -282,17 +288,18 @@ jobs:
         run: |
           printf '%s:%s\n' "$GH_ACTOR" "$GH_TOKEN" |
             ssh -i ~/.ssh/deploy_key -p "$DEPLOY_PORT" \
-              -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+              -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o ConnectionAttempts=2 -o RequestTTY=no \
               "deploy@$DEPLOY_HOST" "deploy $GITHUB_SHA"
       - name: Smoke test (health reports this commit)
         run: |
           for i in $(seq 1 20); do
-            body=$(curl -fsS --max-time 10 "$SITE_URL/api/health" || true)
-            case "$body" in *"\"version\":\"$GITHUB_SHA\""*) echo "$body"; exit 0;; esac
+            if curl --fail --silent --show-error --proto '=https' --connect-timeout 5 --max-time 10 "$SITE_URL/api/health" -o /tmp/quarau-health.json && jq -e --arg sha "$GITHUB_SHA" '.version == $sha and .status == "ok"' /tmp/quarau-health.json >/dev/null; then
+              echo "Health reports deployed commit $GITHUB_SHA"; exit 0
+            fi
             sleep 6
           done
-          echo "::error::$SITE_URL/api/health does not report $GITHUB_SHA: $body"
+          echo "::error::$SITE_URL/api/health did not report a healthy deployment of $GITHUB_SHA"
           exit 1
       - name: Remove the key
         if: always()
-        run: rm -f ~/.ssh/deploy_key
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts
